@@ -1,16 +1,16 @@
 #!/bin/bash
-# Usage: ./kraken2_parallele_memory_mapping.sh <list_fq> <outdir> <k2_db> <label> [old_label] [threads] [parallel_jobs]
+# Usage: ./kraken2_parallele_memory_mapping.sh <list_fq> <k2_db> <label> [old_label] [threads] [parallel_jobs]
+# Outputs are written to the current directory.
 
 # --- Argument parsing ---
 list_fq="${1:?Error: list_fq not provided}"
-outdir="${2:?Error: outdir not provided}"
-k2_db="${3:?Error: k2_db not provided}"
-label="${4:?Error: label not provided}"
-old_label="${5:-}"          # optional, default empty
-threads="${6:-1}"           # optional, default 1
-parallel_jobs="${7:-4}"     # optional, default 4
+k2_db="${2:?Error: k2_db not provided}"
+label="${3:?Error: label not provided}"
+old_label="${4:-}"          # optional, default empty
+threads="${5:-1}"           # optional, default 1
+parallel_jobs="${6:-4}"     # optional, default 4
 
-export outdir k2_db label old_label threads
+export k2_db label old_label threads
 
 # --- Validate inputs ---
 if [[ ! -r "$list_fq" ]]; then
@@ -36,7 +36,7 @@ run_kraken2() {
 
     # local tmp_db="/tmp/$(basename "$k2_db")"
 
-    local pre="$outdir/${name}_${label}"
+    local pre="${name}_${label}"
 
     # A missing input is an error (likely a wrong path), not an empty sample
     if [[ ! -e "$reads" ]]; then
@@ -76,14 +76,5 @@ run_kraken2() {
 }
 export -f run_kraken2
 
-# --- Copy DB to /tmp (once, before parallel jobs) ---
-# tmp_db="/tmp/$(basename "$k2_db")"
-# mkdir -p "$tmp_db"
-# cp -r "$k2_db"/*.k2d "$tmp_db/"
-
-mkdir -p "$outdir"
-
 # --- Run in parallel ---
-# pass the path as an argument ($1) rather than splicing it into the code;
-# xargs exits 123 if any sample failed, which fails the script
 xargs -P "$parallel_jobs" -I {} bash -c 'run_kraken2 "$1"' _ {} < "$list_fq"
