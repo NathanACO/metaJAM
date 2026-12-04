@@ -410,8 +410,8 @@ process NGSLCA {
     script:
     """
         ngsLCA \
-            -simscorelow 0.95 \
-            -simscorehigh 1 \
+            -simscorelow "${simscorelow}" \
+            -simscorehigh "${simscorehigh}" \
             -names "${NAMES}" \
             -nodes "${NODES}" \
             -acc2tax "${ACC2TAX}" \
