@@ -398,12 +398,14 @@ process NGSLCA {
     
     input:    
         tuple val(ID), path(bam), path(NAMES), path(NODES), path(ACC2TAX)
+		val(simscorelow)
+		val(simscorehigh)
             
     output:
-        tuple val(ID), path("*.lca"), emit: lca
+        tuple val(ID), path(bam), path("*.lca"), emit: bam_lca
 	path("*.log")
 
-    publishDir "${params.OUTPUT_Dir}/07_ngslca/$ID/${ID}_${params.MAP_LAST_DB_TAG}", mode: "copy"
+    publishDir "${params.OUTPUT_Dir}/07_ngslca/$ID/${ID}_${params.MAP_LAST_DB_TAG}", mode: "copy", pattern: "*.{lca,log}"
 
     errorStrategy 'ignore'
         
